@@ -25,8 +25,6 @@ PostgreSQL starts one OS process for each direct client connection. Many open pr
 
 `pgshare` uses a `64-shard` client registry (splits lock scope across CPU cores), a batched zero-copy relay, and cache-padded atomic pool slots.
 
-<br>
-
 ### System Overview
 
 ```mermaid
@@ -97,7 +95,6 @@ flowchart TD
     style POOL fill:#f5f3ff,stroke:#c4b5fd,stroke-width:1.5px,color:#4c1d95
     style PG fill:#f0fdf4,stroke:#86efac,stroke-width:1.5px,color:#14532d
 ```
-<br>
 
 ### Connection Lifecycle
 
@@ -121,7 +118,6 @@ sequenceDiagram
     C->>S: Terminate 'X'
     S-->>S: Close client only (backend stays open)
 ```
-<br>
 
 ### Transaction State Machine
 
