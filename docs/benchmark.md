@@ -1,9 +1,13 @@
 # Benchmarking, Concurrency, and Profiling Guide
 
+<br>
+
 This guide records verified benchmarks, the `55,000`-client stress tests, live PostgreSQL `16.16` `pgbench` runs, coverage, fuzzing, and `pprof` steps.
 
 
 ## Go Microbenchmarks and Relay Throughput
+
+<br>
 
 Environment: Windows amd64, `go1.27.5`, Intel Core i5-1135G7 @ 2.40GHz (`-count=3`, median values, `2 KiB` buffers).
 
@@ -34,6 +38,8 @@ xychart-beta
 
 ## 55,000-Client Concurrency Validation
 
+<br>
+
 All stress tests run under Go's `data race detector` (`go test -race -count=1 ./...`) using in-memory `net.Pipe()` sockets so OS ephemeral TCP port limits do not cap client count.
 
 | Test | Concurrent Load | Pool Size | Ops / Queries | Failures / Races |
@@ -46,6 +52,8 @@ All stress tests run under Go's `data race detector` (`go test -race -count=1 ./
 
 
 ## Live PostgreSQL 16.16 `pgbench` Results
+
+<br>
 
 Target: PostgreSQL `16.16` in Podman (`Hyper-V`, `2` vCPU / `1 GiB` RAM), `pool-size=5`, `log-level=warn`, `10 s` runs (`0.000%` failures in every run).
 
@@ -75,6 +83,8 @@ Switching to `2 KiB` buffers cuts per-client RAM in half (`4 KiB/client` total) 
 
 ## Atomic Coverage and Fuzzing
 
+<br>
+
 | Package / Target | Result | Notes |
 | --- | --- | --- |
 | `internal/config` | `99.0%` | Defaults, env vars, flags, `MaxPoolSize` |
@@ -88,6 +98,8 @@ Switching to `2 KiB` buffers cuts per-client RAM in half (`4 KiB/client` total) 
 
 
 ## Reproducing Benchmarks and Profiles
+
+<br>
 
 ```bash
 # Benchmarks and benchstat comparison

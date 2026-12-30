@@ -1,9 +1,13 @@
 # How `pgshare` Works
 
+<br>
+
 This guide explains package roles, the lock-free atomic pool, the `64-shard` server, transaction pinning, memory use, and clean drain shutdown.
 
 
 ## Package Roles
+
+<br>
 
 | Package | Role |
 | --- | --- |
@@ -15,6 +19,8 @@ This guide explains package roles, the lock-free atomic pool, the `64-shard` ser
 
 
 ## Query Hot Path
+
+<br>
 
 Queries lock zero global mutexes. Each `clientState` stores its idle flag and backend pointer as atomics. `ForwardResponse` scans buffered frames in memory and writes each contiguous batch in one syscall.
 
@@ -34,6 +40,8 @@ flowchart TD
 ```
 
 ## Lock-Free Atomic Slot Pool
+
+<br>
 
 Each pool slot sits in one `64-byte` cache line (`state atomic.Uint32`, `conn atomic.Pointer`, `48-byte` padding). That padding stops CPU `false sharing` across cores. Only `Compare-And-Swap (CAS)` runs on the fast path.
 
@@ -65,6 +73,8 @@ The waiter queue uses an `intrusive doubly-linked list` (`prev`/`next` pointers 
 
 
 ## Connection and Transaction State Machines
+
+<br>
 
 ```mermaid
 stateDiagram-v2
@@ -104,6 +114,8 @@ stateDiagram-v2
 
 ## 64-Shard Server and Memory Budget
 
+<br>
+
 The server distributes clients across `64` cache-padded shards (`counter & 63`). Connects and disconnects lock only one shard. Queries lock zero shards. Accepted TCP sockets enable `TCP_NODELAY` (low latency) and `TCP_KEEPALIVE` (dead-peer detection).
 
 | Component | Per Client | `55,000` Clients | Original Design (`64 KiB`) |
@@ -114,6 +126,8 @@ The server distributes clients across `64` cache-padded shards (`counter & 63`).
 
 
 ## Clean Drain Shutdown
+
+<br>
 
 ```mermaid
 flowchart TD

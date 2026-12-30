@@ -1,9 +1,13 @@
 # pgshare
 
+<br>
+
 `pgshare` is a lightweight Go connection pooler for PostgreSQL v3. Thousands of clients connect to `pgshare` and share a small pool of real PostgreSQL backend connections.
 
 
 ## Overview
+
+<br>
 
 PostgreSQL starts one OS process for each direct client connection. Many open processes use extra RAM and increase CPU context switching. `pgshare` keeps a fixed pool of backends open and lends one backend to each active query. If a client starts a transaction (`BEGIN`), `pgshare` pins that same backend until `COMMIT` or `ROLLBACK`.
 
@@ -21,9 +25,13 @@ PostgreSQL starts one OS process for each direct client connection. Many open pr
 
 ## Architecture
 
+<br>
+
 `pgshare` uses a `64-shard` client registry (splits lock scope across CPU cores), a batched zero-copy relay, and cache-padded atomic pool slots.
 
 ### System Overview
+
+<br>
 
 ```mermaid
 flowchart TD
@@ -36,6 +44,8 @@ flowchart TD
 ```
 
 ### Connection Lifecycle
+
+<br>
 
 ```mermaid
 sequenceDiagram
@@ -60,6 +70,8 @@ sequenceDiagram
 
 ### Transaction State Machine
 
+<br>
+
 ```mermaid
 stateDiagram-v2
     [*] --> Idle: Client greeted ('I')
@@ -71,6 +83,8 @@ stateDiagram-v2
 ```
 
 ## Quick Start
+
+<br>
 
 1. Start PostgreSQL 16 (uses Docker Compose or Podman), build `pgshare`, and start the server:
 ```bash
@@ -86,6 +100,8 @@ On Windows with WinLibs, replace `make` with `mingw32-make` and `./bin/pgshare` 
 
 
 ## Configuration
+
+<br>
 
 CLI flags override `PGSHARE_*` environment variables. Environment variables override default values.
 
@@ -105,6 +121,8 @@ CLI flags override `PGSHARE_*` environment variables. Environment variables over
 
 ## Security and Hardening
 
+<br>
+
 | Guard | Protection |
 | --- | --- |
 | `16 MiB` packet limit | Stops oversized allocations before reading payloads. |
@@ -119,6 +137,8 @@ CLI flags override `PGSHARE_*` environment variables. Environment variables over
 
 ## Quality and Testing
 
+<br>
+
 | Command | Action |
 | --- | --- |
 | `make fmt` / `make fmt-check` | Format Go files with `gofumpt` and `goimports`, or fail on diffs. |
@@ -132,6 +152,8 @@ CLI flags override `PGSHARE_*` environment variables. Environment variables over
 
 
 ## Performance Summary
+
+<br>
 
 Measured on Windows amd64 (`go1.27.5`, Intel i5-1135G7) and PostgreSQL `16.16` in Podman (`Hyper-V`, `2` vCPU / `1 GiB` RAM).
 
@@ -157,6 +179,8 @@ See [docs/benchmark.md](docs/benchmark.md) for the `55,000`-client stress test, 
 
 
 ## Project Layout and Guides
+
+<br>
 
 ```text
 pgshare/
@@ -185,5 +209,7 @@ pgshare/
 
 
 ## License
+
+<br>
 
 Created by **alexlberin**. Licensed under the [MIT License](LICENSE).
