@@ -1,0 +1,94 @@
+version: "2"
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    gofumpt:
+      module-path: pgshare
+      extra:
+        group-params: true
+        clothe-returns: true
+    goimports:
+      local-prefixes:
+        - pgshare
+
+linters:
+  default: none
+  enable:
+    # Bugs and correctness
+    - govet
+    - staticcheck
+    - errcheck
+    - errorlint
+    - nilerr
+    - nilnil
+    - contextcheck
+    - noctx
+    - durationcheck
+    - makezero
+    - exhaustive
+    - ineffassign
+    - unused
+    - unparam
+
+    # Security and concurrency safety
+    - gosec
+    - embeddedstructfieldcheck
+
+    # Modern idiomatic Go
+    - modernize
+    - gocritic
+    - revive
+    - errname
+    - sloglint
+    - unconvert
+    - usestdlibvars
+    - usetesting
+    - nolintlint
+
+  settings:
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+
+    embeddedstructfieldcheck:
+      forbid-mutex: true
+
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+
+    revive:
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: early-return
+        - name: error-return
+        - name: error-strings
+        - name: exported
+        - name: indent-error-flow
+        - name: receiver-naming
+        - name: superfluous-else
+        - name: unused-parameter
+        - name: var-naming
+
+    sloglint:
+      no-mixed-args: true
+      attr-only: true
+      static-msg: true
+      key-naming-case: snake
+
+    nolintlint:
+      require-explanation: true
+      require-specific: true
