@@ -1,0 +1,11 @@
+/bin/
+coverage.out
+*.out
+*.prof
+*.test
+*.exe
+*.exe~
+bench*.txt
+.DS_Store
+.vscode/
+.idea/
