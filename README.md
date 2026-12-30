@@ -35,12 +35,71 @@ PostgreSQL starts one OS process for each direct client connection. Many open pr
 
 ```mermaid
 flowchart TD
-    C["Clients (55,000+ connections on :6432)"] --> S["pgshare Server (64 shards, atomics, TCP_NODELAY)"]
-    S --> R["Batched ForwardResponse Relay (4 KiB pooled buffers)"]
-    R --> P["Atomic Slot Pool (CAS, 64-byte padding, O(1) FIFO queue)"]
-    P --> B1["PostgreSQL Backend #1"]
-    P --> B2["PostgreSQL Backend #2"]
-    P --> B3["PostgreSQL Backend #N"]
+    subgraph CLIENT["Clients"]
+        C(["psql / application<br/>up to 55,000+ connections"])
+    end
+
+    subgraph PGSHARE["pgshare server · :6432"]
+        L[/"TCP listener<br/>TCP_NODELAY"/]
+        G{{"Local greeting<br/>SSL 'N' → AuthOK → ReadyForQuery('I')"}}
+        S[("64-shard client registry<br/>cache-padded atomics")]
+        Q{"Backend<br/>pinned?"}
+        R[["Batched ForwardResponse relay<br/>4 KiB pooled buffers"]]
+        V{"Pre-write<br/>validation"}
+    end
+
+    subgraph POOL["Atomic slot pool · max pool-size"]
+        P[("CAS slot array<br/>64-byte padded, O(1) idle claim")]
+        W{{"O(1) FIFO wait queue<br/>intrusive doubly-linked list"}}
+        D(["Dial new backend<br/>while under pool-size"])
+    end
+
+    subgraph PG["PostgreSQL · 127.0.0.1:5432"]
+        B1[("Backend #1")]
+        B2[("Backend #2")]
+        BN[("Backend #N")]
+    end
+
+    C ==>|"connect"| L
+    L --> G
+    G -->|"register client"| S
+    C ==>|"Query 'Q'"| Q
+    Q -->|"no · Borrow(ctx)"| P
+    Q -->|"yes · reuse pinned"| R
+    P -->|"claimed backend"| R
+    P -.->|"no idle slot"| W
+    W -.->|"woken by Return / timeout"| P
+    P -.->|"empty slot under cap"| D
+    D -.->|"dial + handshake"| BN
+    R ==>|"forward 'Q'"| B1
+    R --> B2
+    R --> BN
+    B1 -->|"reply batch + ReadyForQuery 'Z'"| V
+    B2 --> V
+    BN --> V
+    V ==>|"valid · Flush to client"| C
+    V -.->|"'I' · Return backend to pool"| P
+    V -.->|"in transaction · keep pinned"| Q
+    V -.->|"COPY or bad 'Z' · FATAL + Discard"| C
+
+    classDef client fill:#e0f2fe,stroke:#0369a1,stroke-width:2px,color:#0c4a6e
+    classDef process fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#0f172a
+    classDef relay fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+    classDef pool fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
+    classDef check fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12
+    classDef db fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+
+    class C client
+    class L,G,S,Q process
+    class R relay
+    class P,W,D pool
+    class V check
+    class B1,B2,BN db
+
+    style CLIENT fill:#f0f9ff,stroke:#7dd3fc,stroke-width:1.5px,color:#0c4a6e
+    style PGSHARE fill:#fffbeb,stroke:#fcd34d,stroke-width:1.5px,color:#78350f
+    style POOL fill:#f5f3ff,stroke:#c4b5fd,stroke-width:1.5px,color:#4c1d95
+    style PG fill:#f0fdf4,stroke:#86efac,stroke-width:1.5px,color:#14532d
 ```
 
 ### Connection Lifecycle
