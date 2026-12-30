@@ -1,13 +1,10 @@
 # How `pgshare` Works
 
-<br>
-
 This guide explains package roles, the lock-free atomic pool, the `64-shard` server, transaction pinning, memory use, and clean drain shutdown.
 
+<br>
 
 ## Package Roles
-
-<br>
 
 | Package | Role |
 | --- | --- |
@@ -17,10 +14,9 @@ This guide explains package roles, the lock-free atomic pool, the `64-shard` ser
 | `internal/pool` | Manages `MaxSize` atomic slots using `CAS`, `LIFO` reuse, and an `O(1)` `FIFO` queue. |
 | `internal/server` | Tracks clients in `64` shards, greets locally, relays queries, and drains safely. |
 
+<br>
 
 ## Query Hot Path
-
-<br>
 
 Queries lock zero global mutexes. Each `clientState` stores its idle flag and backend pointer as atomics. `ForwardResponse` scans buffered frames in memory and writes each contiguous batch in one syscall.
 
@@ -39,9 +35,9 @@ flowchart TD
     H -- "COPY or invalid 'Z'" --> K["Send FATAL and pool.Discard(backend)"]
 ```
 
-## Lock-Free Atomic Slot Pool
-
 <br>
+
+## Lock-Free Atomic Slot Pool
 
 Each pool slot sits in one `64-byte` cache line (`state atomic.Uint32`, `conn atomic.Pointer`, `48-byte` padding). That padding stops CPU `false sharing` across cores. Only `Compare-And-Swap (CAS)` runs on the fast path.
 
@@ -71,10 +67,9 @@ flowchart TD
 
 The waiter queue uses an `intrusive doubly-linked list` (`prev`/`next` pointers inside `borrowWaiter`). Enqueue, pop, and timeout removal all run in `O(1)` time. That prevents mutex freezes during mass timeout storms. Pools with `MaxSize <= 32` scan slots directly with zero locks; larger pools use a `sync.RWMutex` `connSlot` map for `O(1)` lookup on `Return` and `Discard`.
 
+<br>
 
 ## Connection and Transaction State Machines
-
-<br>
 
 ```mermaid
 stateDiagram-v2
@@ -111,10 +106,9 @@ stateDiagram-v2
 | `'T'` (`0x54`) | In transaction | Keep backend pinned to this client. |
 | `'E'` (`0x45`) | Failed transaction | Keep backend pinned until `ROLLBACK` or `COMMIT`. |
 
+<br>
 
 ## 64-Shard Server and Memory Budget
-
-<br>
 
 The server distributes clients across `64` cache-padded shards (`counter & 63`). Connects and disconnects lock only one shard. Queries lock zero shards. Accepted TCP sockets enable `TCP_NODELAY` (low latency) and `TCP_KEEPALIVE` (dead-peer detection).
 
@@ -124,10 +118,9 @@ The server distributes clients across `64` cache-padded shards (`counter & 63`).
 | Large-frame chunk (`chunkBufPool`) | `0 B` idle (`32 KiB` borrowed) | `0 B` idle | `~1,760 MiB` |
 | Go goroutine stack (initial) | `~2 KiB` | `~110 MiB` | `~110 MiB` |
 
+<br>
 
 ## Clean Drain Shutdown
-
-<br>
 
 ```mermaid
 flowchart TD

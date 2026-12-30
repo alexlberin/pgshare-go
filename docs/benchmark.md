@@ -1,13 +1,10 @@
 # Benchmarking, Concurrency, and Profiling Guide
 
-<br>
-
 This guide records verified benchmarks, the `55,000`-client stress tests, live PostgreSQL `16.16` `pgbench` runs, coverage, fuzzing, and `pprof` steps.
 
+<br>
 
 ## Go Microbenchmarks and Relay Throughput
-
-<br>
 
 Environment: Windows amd64, `go1.27.5`, Intel Core i5-1135G7 @ 2.40GHz (`-count=3`, median values, `2 KiB` buffers).
 
@@ -36,9 +33,9 @@ xychart-beta
     bar [6542, 487.0, 144.7, 57.62]
 ```
 
-## 55,000-Client Concurrency Validation
-
 <br>
+
+## 55,000-Client Concurrency Validation
 
 All stress tests run under Go's `data race detector` (`go test -race -count=1 ./...`) using in-memory `net.Pipe()` sockets so OS ephemeral TCP port limits do not cap client count.
 
@@ -50,10 +47,9 @@ All stress tests run under Go's `data race detector` (`go test -race -count=1 ./
 
 `TestFiftyFiveThousandConcurrentClients` holds a barrier until `ActiveClients == 55000`, releases all clients together, checks `maxConcurrent <= 32` and `terminateCount == 0`, and drains cleanly in `25.2 s` under `-race`. The `internal/pool` suite (including `55,000` borrowers and the `5,000`-waiter `O(1)` storm) finishes in `6.2 s` under `-race`.
 
+<br>
 
 ## Live PostgreSQL 16.16 `pgbench` Results
-
-<br>
 
 Target: PostgreSQL `16.16` in Podman (`Hyper-V`, `2` vCPU / `1 GiB` RAM), `pool-size=5`, `log-level=warn`, `10 s` runs (`0.000%` failures in every run).
 
@@ -80,10 +76,9 @@ xychart-beta
 
 Switching to `2 KiB` buffers cuts per-client RAM in half (`4 KiB/client` total) so `55,000` live clients stay lightweight while Linux-native loopback still serves **`11,718.65 tps`** at `50` clients (`0` errors).
 
+<br>
 
 ## Atomic Coverage and Fuzzing
-
-<br>
 
 | Package / Target | Result | Notes |
 | --- | --- | --- |
@@ -96,10 +91,9 @@ Switching to `2 KiB` buffers cuts per-client RAM in half (`4 KiB/client` total) 
 | `FuzzReadStartup` (`10 s`) | `654,227` execs | `0` crashes |
 | `FuzzReadPacket` (`10 s`) | `198,661` execs | `0` crashes (`ReadPacket` + `ReadPacketReuse`) |
 
+<br>
 
 ## Reproducing Benchmarks and Profiles
-
-<br>
 
 ```bash
 # Benchmarks and benchstat comparison

@@ -1,13 +1,10 @@
 # pgshare
 
-<br>
-
 `pgshare` is a lightweight Go connection pooler for PostgreSQL v3. Thousands of clients connect to `pgshare` and share a small pool of real PostgreSQL backend connections.
 
+<br>
 
 ## Overview
-
-<br>
 
 PostgreSQL starts one OS process for each direct client connection. Many open processes use extra RAM and increase CPU context switching. `pgshare` keeps a fixed pool of backends open and lends one backend to each active query. If a client starts a transaction (`BEGIN`), `pgshare` pins that same backend until `COMMIT` or `ROLLBACK`.
 
@@ -22,16 +19,15 @@ PostgreSQL starts one OS process for each direct client connection. Many open pr
 | Batched 100-Row Relay | `487.0 ns/op`, `0 allocs` (`13.4x` faster than legacy read/write) |
 | Coverage (`internal/`) | `86.0%` (`1153/1340`), repo total `84.7%` (with `-race`) |
 
+<br>
 
 ## Architecture
 
-<br>
-
 `pgshare` uses a `64-shard` client registry (splits lock scope across CPU cores), a batched zero-copy relay, and cache-padded atomic pool slots.
 
-### System Overview
-
 <br>
+
+### System Overview
 
 ```mermaid
 flowchart TD
@@ -101,10 +97,9 @@ flowchart TD
     style POOL fill:#f5f3ff,stroke:#c4b5fd,stroke-width:1.5px,color:#4c1d95
     style PG fill:#f0fdf4,stroke:#86efac,stroke-width:1.5px,color:#14532d
 ```
+<br>
 
 ### Connection Lifecycle
-
-<br>
 
 ```mermaid
 sequenceDiagram
@@ -126,10 +121,9 @@ sequenceDiagram
     C->>S: Terminate 'X'
     S-->>S: Close client only (backend stays open)
 ```
+<br>
 
 ### Transaction State Machine
-
-<br>
 
 ```mermaid
 stateDiagram-v2
@@ -140,10 +134,9 @@ stateDiagram-v2
     InTx --> Idle: COMMIT / ROLLBACK ('I')
     FailedTx --> Idle: ROLLBACK ('I')
 ```
+<br>
 
 ## Quick Start
-
-<br>
 
 1. Start PostgreSQL 16 (uses Docker Compose or Podman), build `pgshare`, and start the server:
 ```bash
@@ -157,10 +150,9 @@ psql -h 127.0.0.1 -p 6432 -U postgres -d postgres -c "SELECT 1"
 
 On Windows with WinLibs, replace `make` with `mingw32-make` and `./bin/pgshare` with `.\bin\pgshare.exe`.
 
+<br>
 
 ## Configuration
-
-<br>
 
 CLI flags override `PGSHARE_*` environment variables. Environment variables override default values.
 
@@ -177,10 +169,9 @@ CLI flags override `PGSHARE_*` environment variables. Environment variables over
 | `-pprof-addr` | `PGSHARE_PPROF_ADDR` | `""` (off) | Optional HTTP address for `/debug/pprof/`. |
 | `-log-level` | `PGSHARE_LOG_LEVEL` | `info` | `log/slog` level (`debug`, `info`, `warn`, `error`). |
 
+<br>
 
 ## Security and Hardening
-
-<br>
 
 | Guard | Protection |
 | --- | --- |
@@ -193,10 +184,9 @@ CLI flags override `PGSHARE_*` environment variables. Environment variables over
 | Dirty idle connection detection | Drops any backend with unexpected buffered bytes (`Buffered() > 0`). |
 | Batched `CSPRNG` (`crypto/rand`) | Fills `4,096` random bytes per syscall for `BackendKeyData` secrets. |
 
+<br>
 
 ## Quality and Testing
-
-<br>
 
 | Command | Action |
 | --- | --- |
@@ -209,10 +199,9 @@ CLI flags override `PGSHARE_*` environment variables. Environment variables over
 | `make escape` / `make clean` | Run compiler escape analysis or remove build outputs. |
 | `make check` | Run `fmt-check`, `vet`, `lint`, `vuln`, `deadcode`, `cover`, and `build`. |
 
+<br>
 
 ## Performance Summary
-
-<br>
 
 Measured on Windows amd64 (`go1.27.5`, Intel i5-1135G7) and PostgreSQL `16.16` in Podman (`Hyper-V`, `2` vCPU / `1 GiB` RAM).
 
@@ -236,10 +225,9 @@ xychart-beta
 
 See [docs/benchmark.md](docs/benchmark.md) for the `55,000`-client stress test, `5,000`-waiter timeout storm, live `pgbench` comparisons, and `pprof` steps.
 
+<br>
 
 ## Project Layout and Guides
-
-<br>
 
 ```text
 pgshare/
@@ -266,9 +254,8 @@ pgshare/
 - [PostgreSQL v3 Packets Guide](docs/packets-guide.md)
 - [Benchmarking and Profiling Guide](docs/benchmark.md)
 
+<br>
 
 ## License
-
-<br>
 
 Created by **alexlberin**. Licensed under the [MIT License](LICENSE).
